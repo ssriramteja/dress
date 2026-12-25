@@ -362,6 +362,7 @@ function followUpChips(ctx: StylistContext) {
   chips.push((ctx.formality ?? 1) >= 2 ? 'more casual' : 'a bit dressier');
   chips.push(ctx.weather === 'cold' ? 'lighter' : 'warmer');
   chips.push(ctx.noOuter ? 'add a layer' : 'without the jacket');
+  chips.push('another one');
   return chips;
 }
 

@@ -28,6 +28,7 @@ export function LookCard({ look, garments, saved, note, onOpen, onSave, onShuffl
     <View style={styles.card}>
       <Text style={[type.title, { color: color.onBlack, fontSize: 17 }]}>{look.name}</Text>
       <Text style={[type.small, { color: color.onBlackMuted, marginTop: 4 }]}>{look.reason}</Text>
+      {items.some((g) => g.has3d) ? <Text style={[type.micro, { color: color.onBlackMuted, marginTop: 6 }]}>tap a piece marked 3D to turn it around.</Text> : null}
       <View style={[styles.tiles, { gap }]} onLayout={(e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width)}>
         {tile > 0 &&
           items.map((g) => (
@@ -40,6 +41,9 @@ export function LookCard({ look, garments, saved, note, onOpen, onSave, onShuffl
             >
               <GarmentArt garment={g} size={tile * 0.84} />
               <Text numberOfLines={1} style={[type.micro, styles.tileLabel]}>{g.name}</Text>
+              {g.has3d ? (
+                <View style={styles.badge3d}><Text style={[type.micro, { color: color.onBlack, fontSize: 10 }]}>3D</Text></View>
+              ) : null}
             </Pressable>
           ))}
       </View>
@@ -67,6 +71,7 @@ const styles = StyleSheet.create({
   card: { backgroundColor: color.surfaceDark, borderRadius: 22, padding: 16, borderWidth: StyleSheet.hairlineWidth, borderColor: '#2A2A2A' },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 14 },
   tile: { backgroundColor: color.paper, borderRadius: 14, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', paddingBottom: 14 },
+  badge3d: { position: 'absolute', top: 6, right: 6, backgroundColor: color.ink, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 2 },
   tileLabel: { position: 'absolute', bottom: 6, left: 8, right: 8, color: color.muted, fontSize: 10 },
   actions: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 12 },
   action: { minHeight: touch, minWidth: touch, alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 6 },

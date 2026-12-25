@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { ChatMessage, Garment, Look, OutfitPhoto, SavedLook, StylistContext, WardrobeState, WearEvent } from './types';
+import { clearModels } from '../model3d/storage';
 import { emptyStylist } from './defaults';
 import { localDate, uid } from './util';
 
@@ -26,6 +27,7 @@ export const initialState = (): WardrobeState => ({
 type Action =
   | { type: 'hydrate'; state: WardrobeState }
   | { type: 'completeOnboarding'; garments: Garment[]; outfits: OutfitPhoto[]; wears: WearEvent[]; demo: boolean }
+  | { type: 'set3d'; id: string; has3d: boolean }
   | { type: 'logWear'; events: WearEvent[] }
   | { type: 'saveLook'; look: Look }
   | { type: 'unsaveLook'; id: string }
@@ -44,6 +46,8 @@ function reducer(s: WardrobeState, a: Action): WardrobeState {
       return a.state;
     case 'completeOnboarding':
       return { ...initialState(), onboarded: true, demo: a.demo, garments: a.garments, outfits: a.outfits, wears: a.wears };
+    case 'set3d':
+      return { ...s, garments: s.garments.map((g) => (g.id === a.id ? { ...g, has3d: a.has3d } : g)) };
     case 'logWear':
       return a.events.length ? { ...s, wears: [...s.wears, ...a.events] } : s;
     case 'saveLook':
@@ -175,6 +179,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // still reset in memory
     }
+    clearModels().catch(() => {});
     dispatch({ type: 'reset' });
   }, []);
 

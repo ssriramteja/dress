@@ -1,7 +1,10 @@
 import { useRouter } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, BackHandler, Easing, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, BackHandler, Easing, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Garment3D } from './Garment3D';
+import { generateGlb } from '../model3d/generate';
+import { saveModel } from '../model3d/storage';
 import { GarmentArt } from '../catalog/GarmentArt';
 import { useReducedMotion } from '../hooks/device';
 import { useStore } from '../storage/store';
@@ -19,7 +22,7 @@ const CATEGORY_LABEL: Record<Garment['category'], string> = {
 
 export function GarmentSheet() {
   const { sheet, closeGarment, sendToStylist } = useUI();
-  const { garmentById, wearInfo, logWear, wornToday, state } = useStore();
+  const { garmentById, wearInfo, logWear, wornToday, state, dispatch } = useStore();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
@@ -27,10 +30,46 @@ export function GarmentSheet() {
   const anim = useRef(new Animated.Value(0)).current;
   const [current, setCurrent] = useState(sheet);
   const [toast, setToast] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [view3d, setView3d] = useState<boolean | null>(null);
+
+  const attach = async (id: string, blob: Blob) => {
+    await saveModel(id, blob);
+    dispatch({ type: 'set3d', id, has3d: true });
+    setView3d(true);
+  };
+  const make3d = async (id: string, uri: string) => {
+    setBusy('starting…');
+    try {
+      await attach(id, await generateGlb(uri, setBusy));
+      setToast(null);
+    } catch (e) {
+      setToast(`couldn’t make the 3D model: ${e instanceof Error ? e.message : 'unknown error'}. you can also upload a 3D file.`);
+    } finally {
+      setBusy(null);
+    }
+  };
+  const upload3d = (id: string) => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.glb,.gltf,model/gltf-binary';
+    input.onchange = async () => {
+      const f = input.files?.[0];
+      if (!f) return;
+      try {
+        await attach(id, f);
+        setToast(null);
+      } catch (e) {
+        setToast(e instanceof Error ? e.message : 'couldn’t save that file.');
+      }
+    };
+    input.click();
+  };
 
   useEffect(() => {
     if (sheet) {
       setCurrent(sheet);
+      setView3d(null);
       setToast(null);
       Animated.timing(anim, { toValue: 1, duration: reduced ? 0 : 280, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
     } else if (current) {
@@ -54,6 +93,7 @@ export function GarmentSheet() {
   const info = wearInfo.get(current.garmentId);
   const worn = g ? wornToday(g.id) : false;
   const sources = g ? state.outfits.filter((o) => g.sourceOutfitIds.includes(o.id)) : [];
+  const show3d = view3d ?? !!g?.has3d;
   const maxW = Math.min(width, 640);
   const translateY = anim.interpolate({ inputRange: [0, 1], outputRange: [height, 0] });
 
@@ -79,7 +119,11 @@ export function GarmentSheet() {
         ) : (
           <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}>
             <View style={[styles.hero, { height: Math.min(maxW, 420) }]}>
-              <GarmentArt garment={g} size={Math.min(maxW, 420) * 0.82} />
+              {g.has3d && show3d ? (
+                <Garment3D garmentId={g.id} size={Math.min(maxW, 420)} />
+              ) : (
+                <GarmentArt garment={g} size={Math.min(maxW, 420) * 0.82} />
+              )}
             </View>
             <View style={styles.body}>
               <Text style={[type.display, { color: color.ink }]}>{g.name}</Text>
@@ -113,6 +157,22 @@ export function GarmentSheet() {
                     router.navigate('/(tabs)/stylist');
                   }}
                 />
+                {g.has3d ? (
+                  <Button label={show3d ? 'show photo' : 'view in 3D'} variant="outline" onPress={() => setView3d(!show3d)} />
+                ) : null}
+                {Platform.OS === 'web' ? (
+                  <>
+                    {g.image.type === 'photo' ? (
+                      <Button
+                        label={busy ?? (g.has3d ? 'make 3D again from photo' : 'make 3D from photo')}
+                        variant="outline"
+                        loading={!!busy}
+                        onPress={() => g.image.type === 'photo' && make3d(g.id, g.image.uri)}
+                      />
+                    ) : null}
+                    <Button label="upload a 3D file (.glb)" variant="ghost" disabled={!!busy} onPress={() => upload3d(g.id)} />
+                  </>
+                ) : null}
                 {toast ? <Text style={[type.small, { color: color.muted }]} accessibilityLiveRegion="polite">{toast}</Text> : null}
               </View>
 

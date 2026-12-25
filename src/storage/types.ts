@@ -35,6 +35,8 @@ export interface Garment {
   sourceOutfitIds: string[];
   addedAt: number;
   image: GarmentImage;
+  /** a 3D model (GLB) for this piece is saved on this device */
+  has3d?: boolean;
   demo: boolean;
 }
 
