@@ -37,6 +37,8 @@ export interface Garment {
   image: GarmentImage;
   /** a 3D model (GLB) for this piece is saved on this device */
   has3d?: boolean;
+  /** 3D model being made in the background */
+  gen3d?: 'queued' | 'working' | 'failed';
   demo: boolean;
 }
 

@@ -4,6 +4,7 @@ import * as Haptics from 'expo-haptics';
 import React, { useCallback, useMemo, useState } from 'react';
 import { FlatList, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AddPiece } from '../../components/AddPiece';
 import { GarmentTile } from '../../components/GarmentTile';
 import { IconGrid, IconPile, IconStylist } from '../../components/Icons';
 import { Pile } from '../../components/Pile';
@@ -91,6 +92,7 @@ export default function Closet() {
         <Wordmark />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
           <Text style={[type.small, { color: color.muted, marginRight: 8 }]}>{state.garments.length} pieces</Text>
+          <AddPiece />
           <Pressable accessibilityRole="button" accessibilityLabel="grid view" accessibilityState={{ selected: view === 'grid' }} onPress={() => setView('grid')} style={styles.iconBtn}>
             <IconGrid color={view === 'grid' ? color.ink : '#A19D95'} size={20} />
           </Pressable>

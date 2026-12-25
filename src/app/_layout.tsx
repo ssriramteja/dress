@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import React from 'react';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { Auto3D } from '../components/Auto3D';
 import { GarmentSheet } from '../components/GarmentSheet';
 import { UIProvider } from '../components/SheetContext';
 import { Button, StateMessage, Wordmark } from '../components/ui';
@@ -37,6 +38,7 @@ function Gate() {
   }
   return (
     <>
+      <Auto3D />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.black }, animation: 'fade' }}>
         <Stack.Screen name="index" />
         <Stack.Screen name="onboarding" />

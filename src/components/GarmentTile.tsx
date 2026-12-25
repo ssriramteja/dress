@@ -26,7 +26,15 @@ function Tile({ garment, size, wears = 0, showWears = true, onPress, surface = c
       <View style={styles.art}>
         <GarmentArt garment={garment} size={size * 0.78} />
       </View>
-      {garment.image.type === 'photo' ? <Text style={[type.micro, styles.badge]}>not cut out</Text> : null}
+      {garment.has3d ? (
+        <Text style={[type.micro, styles.badge, { color: color.ink }]}>3D</Text>
+      ) : garment.gen3d === 'queued' || garment.gen3d === 'working' ? (
+        <Text style={[type.micro, styles.badge]}>making 3D…</Text>
+      ) : garment.gen3d === 'failed' ? (
+        <Text style={[type.micro, styles.badge, { color: color.red }]}>3D failed</Text>
+      ) : garment.image.type === 'photo' ? (
+        <Text style={[type.micro, styles.badge]}>not cut out</Text>
+      ) : null}
       {showWears ? (
         <Text style={[type.micro, styles.count, { color: wears ? color.muted : color.red }]}>{wears ? `${wears}×` : 'never worn'}</Text>
       ) : null}

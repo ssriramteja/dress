@@ -28,6 +28,8 @@ type Action =
   | { type: 'hydrate'; state: WardrobeState }
   | { type: 'completeOnboarding'; garments: Garment[]; outfits: OutfitPhoto[]; wears: WearEvent[]; demo: boolean }
   | { type: 'set3d'; id: string; has3d: boolean }
+  | { type: 'gen3d'; id: string; status?: 'queued' | 'working' | 'failed' }
+  | { type: 'addGarments'; garments: Garment[] }
   | { type: 'logWear'; events: WearEvent[] }
   | { type: 'saveLook'; look: Look }
   | { type: 'unsaveLook'; id: string }
@@ -47,7 +49,11 @@ function reducer(s: WardrobeState, a: Action): WardrobeState {
     case 'completeOnboarding':
       return { ...initialState(), onboarded: true, demo: a.demo, garments: a.garments, outfits: a.outfits, wears: a.wears };
     case 'set3d':
-      return { ...s, garments: s.garments.map((g) => (g.id === a.id ? { ...g, has3d: a.has3d } : g)) };
+      return { ...s, garments: s.garments.map((g) => (g.id === a.id ? { ...g, has3d: a.has3d, gen3d: undefined } : g)) };
+    case 'gen3d':
+      return { ...s, garments: s.garments.map((g) => (g.id === a.id ? { ...g, gen3d: a.status } : g)) };
+    case 'addGarments':
+      return { ...s, garments: [...a.garments, ...s.garments] };
     case 'logWear':
       return a.events.length ? { ...s, wears: [...s.wears, ...a.events] } : s;
     case 'saveLook':
